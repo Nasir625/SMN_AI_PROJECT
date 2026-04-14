@@ -1,0 +1,64 @@
+import streamlit as st
+import google.generativeai as genai
+import os
+
+# --- Configuration ---
+# Apni Gemini API Key yahan dalein
+genai.configure(api_key="YOUR_GEMINI_API_KEY")
+
+st.set_page_config(page_title="SMN AI", page_icon="🤖")
+
+# --- UI Styling ---
+st.markdown("""
+    <style>
+    .main { background-color: #f0f2f6; }
+    .stButton>button { width: 100%; border-radius: 20px; background-color: #4CAF50; color: white; }
+    </style>
+    """, unsafe_allow_html=True)
+
+st.title("🤖 SMN AI")
+st.subheader("Your Personal Creative Assistant")
+
+# --- Sidebar Navigation ---
+option = st.sidebar.selectbox(
+    'Aap kya karna chahte hain?',
+    ('Ask Anything (Q&A)', 'Create Creatives (Image Prompts)', 'Music & Lyrics', 'IPL Updates')
+)
+
+model = genai.GenerativeModel('gemini-pro')
+
+# --- Logic for different features ---
+
+if option == 'Ask Anything (Q&A)':
+    st.write("### SMN AI se sawal poochein")
+    user_input = st.text_input("Yahan apna sawal likhein:")
+    if st.button("Sahi Jawab Paayein"):
+        if user_input:
+            response = model.generate_content(user_input)
+            st.success(response.text)
+
+elif option == 'Create Creatives (Image Prompts)':
+    st.write("### AI Image Design Ideas")
+    desc = st.text_input("Kaisa design chahiye? (e.g. Modern Mobile Shop Banner)")
+    if st.button("Generate Prompt"):
+        prompt_ref = f"Create a detailed AI image generation prompt for: {desc}"
+        response = model.generate_content(prompt_ref)
+        st.info(response.text)
+
+elif option == 'Music & Lyrics':
+    st.write("### Write Song Lyrics or Music Ideas")
+    mood = st.text_input("Mood ya Topic batayein (e.g. Happy, Sad, Rap):")
+    if st.button("Generate Lyrics"):
+        response = model.generate_content(f"Write a 30-second song lyric about {mood}")
+        st.code(response.text)
+
+elif option == 'IPL Updates':
+    st.write("### IPL & Sports Analysis")
+    query = st.text_input("Kis team ya match ke baare mein jaanna hai?")
+    if st.button("Get Stats"):
+        response = model.generate_content(f"Give latest updates and stats about {query} in IPL")
+        st.write(response.text)
+
+# --- Footer ---
+st.sidebar.markdown("---")
+st.sidebar.write("Developed for SMN Ecosystem")
